@@ -1,5 +1,5 @@
 import React from 'react';
-import { Tabs, Redirect } from 'expo-router';
+import { Tabs, Redirect, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import {
   View,
@@ -9,7 +9,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { Colors } from '../../constants/Colors';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth, getDashboardRoute } from '../../context/AuthContext';
 import { useNotifications } from '../../context/NotificationContext';
 
 function TabIcon({
@@ -41,7 +41,7 @@ function TabIcon({
 }
 
 export default function StudentLayout() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuth();
   const { unreadCount } = useNotifications();
 
   if (isLoading) {
@@ -54,6 +54,10 @@ export default function StudentLayout() {
 
   if (!isAuthenticated) {
     return <Redirect href="/(auth)/login" />;
+  }
+
+  if (user?.role !== 'student') {
+    return <Redirect href={getDashboardRoute(user?.role) as Href} />;
   }
 
   return (

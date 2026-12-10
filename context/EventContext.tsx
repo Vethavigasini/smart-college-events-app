@@ -102,7 +102,31 @@ const EventContext = createContext<EventContextType | undefined>(undefined);
 
 export function EventProvider({ children }: { children: ReactNode }) {
   const [events, setEventsState] = useState<Event[]>(DEFAULT_FALLBACK_EVENTS);
-  const { user, updateUser: updateAuthUser } = useAuth();
+  const { user, token, updateUser: updateAuthUser } = useAuth();
+
+  const authHeaders = (withJson = false): Record<string, string> => {
+    const headers: Record<string, string> = {};
+    if (withJson) headers['Content-Type'] = 'application/json';
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    return headers;
+  };
+
+  const normalizeEvent = (raw: any): Event => ({
+    ...raw,
+    id: raw.id || raw._id,
+    tags: Array.isArray(raw.tags) ? raw.tags : [],
+    registrations: Array.isArray(raw.registrations) ? raw.registrations : [],
+    attendees: Array.isArray(raw.attendees) ? raw.attendees : [],
+    registeredCount:
+      typeof raw.registeredCount === 'number'
+        ? raw.registeredCount
+        : Array.isArray(raw.registrations)
+        ? raw.registrations.length
+        : 0,
+    price: typeof raw.price === 'number' ? raw.price : 0,
+    createdAt: raw.createdAt || raw.date || new Date().toISOString(),
+    updatedAt: raw.updatedAt || raw.date || new Date().toISOString(),
+  });
 
   const fetchEvents = async () => {
     try {
@@ -110,7 +134,7 @@ export function EventProvider({ children }: { children: ReactNode }) {
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data) && data.length > 0) {
-          setEventsState(data);
+          setEventsState(data.map(normalizeEvent));
         }
       }
     } catch (e) {
@@ -143,7 +167,7 @@ export function EventProvider({ children }: { children: ReactNode }) {
     try {
       const res = await fetch(`${API_URL}/events/${eventId}/register`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(true),
         body: JSON.stringify({ userId, ...userData }),
       });
       if (res.ok) {
@@ -191,7 +215,10 @@ export function EventProvider({ children }: { children: ReactNode }) {
 
   const cancelRegistration = async (eventId: string, userId: string) => {
     try {
-      await fetch(`${API_URL}/events/${eventId}/register/${userId}`, { method: 'DELETE' });
+      await fetch(`${API_URL}/events/${eventId}/register/${userId}`, {
+        method: 'DELETE',
+        headers: authHeaders(false),
+      });
     } catch (error) {
       // Offline fallback
     }
@@ -220,11 +247,11 @@ export function EventProvider({ children }: { children: ReactNode }) {
     try {
       const res = await fetch(`${API_URL}/events`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(true),
         body: JSON.stringify(eventData),
       });
       if (res.ok) {
-        const newEvent = await res.json();
+        const newEvent = normalizeEvent(await res.json());
         setEventsState(prev => [newEvent, ...prev]);
         return;
       }
@@ -247,7 +274,7 @@ export function EventProvider({ children }: { children: ReactNode }) {
     try {
       await fetch(`${API_URL}/events/${id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(true),
         body: JSON.stringify(updates),
       });
     } catch (error) {
@@ -259,7 +286,10 @@ export function EventProvider({ children }: { children: ReactNode }) {
 
   const deleteEvent = async (id: string) => {
     try {
-      await fetch(`${API_URL}/events/${id}`, { method: 'DELETE' });
+      await fetch(`${API_URL}/events/${id}`, {
+        method: 'DELETE',
+        headers: authHeaders(false),
+      });
     } catch (error) {
       // Offline fallback
     }
@@ -271,7 +301,7 @@ export function EventProvider({ children }: { children: ReactNode }) {
     try {
       await fetch(`${API_URL}/events/${eventId}/attendance`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(true),
         body: JSON.stringify({ userId }),
       });
     } catch (error) {

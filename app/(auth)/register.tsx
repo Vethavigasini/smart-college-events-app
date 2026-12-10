@@ -6,7 +6,7 @@ import {
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth, getDashboardRoute } from '../../context/AuthContext';
 import { Colors, Gradients } from '../../constants/Colors';
 import { BorderRadius, Shadow } from '../../constants/Theme';
 import { UserRole } from '../../data/types';
@@ -50,13 +50,7 @@ export default function RegisterScreen() {
     if (!result.success) {
       setErrors({ general: result.error || 'Registration failed.' });
     } else {
-      setTimeout(() => {
-        if (result.role === 'admin') {
-          router.replace('/admin/dashboard');
-        } else {
-          router.replace('/student/dashboard');
-        }
-      }, 100);
+      router.replace(getDashboardRoute(result.role) as any);
     }
   };
 

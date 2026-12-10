@@ -71,11 +71,12 @@ jobs:
           cp dist/index.html public_site/404.html || true
 
           # 4. Create directory structure for physical web routes
-          mkdir -p public_site/login public_site/register public_site/student/dashboard public_site/admin/dashboard
+          mkdir -p public_site/login public_site/register public_site/student/dashboard public_site/admin/dashboard public_site/faculty/dashboard
           cp dist/index.html public_site/login/index.html || true
           cp dist/index.html public_site/register/index.html || true
           cp dist/index.html public_site/student/dashboard/index.html || true
           cp dist/index.html public_site/admin/dashboard/index.html || true
+          cp dist/index.html public_site/faculty/dashboard/index.html || true
 
           # 5. Touch .nojekyll to allow _expo static asset serving
           touch public_site/.nojekyll

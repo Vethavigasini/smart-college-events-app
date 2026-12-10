@@ -1,6 +1,6 @@
-import { Stack, Redirect } from 'expo-router';
+import { Stack, Redirect, type Href } from 'expo-router';
 import { View, ActivityIndicator } from 'react-native';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth, getDashboardRoute } from '../../context/AuthContext';
 import { Colors } from '../../constants/Colors';
 
 export default function AuthLayout() {
@@ -15,8 +15,7 @@ export default function AuthLayout() {
   }
 
   if (isAuthenticated) {
-    if (user?.role === 'admin') return <Redirect href="/admin/dashboard" />;
-    return <Redirect href="/student/dashboard" />;
+    return <Redirect href={getDashboardRoute(user?.role) as Href} />;
   }
 
   return <Stack screenOptions={{ headerShown: false }} />;

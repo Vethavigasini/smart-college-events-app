@@ -5,7 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Gradients } from '../constants/Colors';
 import { BorderRadius, Shadow, Spacing } from '../constants/Theme';
-import { useAuth } from '../context/AuthContext';
+import { useAuth, getDashboardRoute } from '../context/AuthContext';
 
 const { width } = Dimensions.get('window');
 const isWeb = Platform.OS === 'web';
@@ -15,17 +15,8 @@ export default function LandingPage() {
   const { isAuthenticated, user } = useAuth();
 
   const handleCtaPress = () => {
-    const targetPath = isAuthenticated
-      ? (user?.role === 'admin' ? '/admin/dashboard' : '/student/dashboard')
-      : '/login';
-    try {
-      router.push(targetPath as any);
-    } catch {
-      // Fallback
-    }
-    if (isWeb && typeof window !== 'undefined') {
-      window.location.href = '.' + targetPath;
-    }
+    const targetPath = isAuthenticated ? getDashboardRoute(user?.role) : '/login';
+    router.push(targetPath as any);
   };
 
   const features = [

@@ -6,7 +6,7 @@ import {
 import { Link, useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth, getDashboardRoute } from '../../context/AuthContext';
 import { Colors, Gradients } from '../../constants/Colors';
 import { BorderRadius, Shadow, Spacing } from '../../constants/Theme';
 import { DEMO_CREDENTIALS } from '../../data/mockData';
@@ -38,15 +38,8 @@ export default function LoginScreen() {
     if (!result.success) {
       setErrors({ general: result.error || 'Login failed. Please try again.' });
     } else {
-      const targetRoute = result.role === 'admin' ? '/admin/dashboard' : '/student/dashboard';
-      try {
-        router.replace(targetRoute as any);
-      } catch {
-        // Fallback
-      }
-      if (Platform.OS === 'web' && typeof window !== 'undefined') {
-        window.location.href = '.' + targetRoute;
-      }
+      const targetRoute = getDashboardRoute(result.role);
+      router.replace(targetRoute as any);
     }
   };
 

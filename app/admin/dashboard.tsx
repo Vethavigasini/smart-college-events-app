@@ -130,16 +130,16 @@ export default function AdminDashboard() {
                 <Text style={styles.adminName}>{user?.name}</Text>
                 <Text style={styles.adminDept}>{user?.department || 'Event Management Cell'}</Text>
               </View>
-              <TouchableOpacity style={styles.logoutBtn} onPress={() => {
+              <TouchableOpacity style={styles.logoutBtn} testID="admin_logout_btn" accessibilityLabel="admin_logout_btn" onPress={async () => {
                 if (Platform.OS === 'web') {
                   if (window.confirm('Are you sure you want to logout?')) {
-                    logout();
                     router.replace('/');
+                    await logout();
                   }
                 } else {
-                  Alert.alert('Logout', 'Are you sure?', [{ text: 'Cancel', style: 'cancel' }, { text: 'Logout', style: 'destructive', onPress: () => {
-                    logout();
+                  Alert.alert('Logout', 'Are you sure?', [{ text: 'Cancel', style: 'cancel' }, { text: 'Logout', style: 'destructive', onPress: async () => {
                     router.replace('/');
+                    await logout();
                   } }]);
                 }
               }}>

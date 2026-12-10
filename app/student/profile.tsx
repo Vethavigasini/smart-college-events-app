@@ -42,18 +42,18 @@ export default function ProfileScreen() {
     setEditing(false);
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     if (Platform.OS === 'web') {
       if (window.confirm('Are you sure you want to logout?')) {
-        logout();
         router.replace('/');
+        await logout();
       }
     } else {
       Alert.alert('Logout', 'Are you sure you want to logout?', [
         { text: 'Cancel', style: 'cancel' },
-        { text: 'Logout', style: 'destructive', onPress: () => {
-          logout();
+        { text: 'Logout', style: 'destructive', onPress: async () => {
           router.replace('/');
+          await logout();
         }},
       ]);
     }
