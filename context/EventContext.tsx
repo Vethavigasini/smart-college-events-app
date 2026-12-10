@@ -114,6 +114,9 @@ export function EventProvider({ children }: { children: ReactNode }) {
   const normalizeEvent = (raw: any): Event => ({
     ...raw,
     id: raw.id || raw._id,
+    venue: raw.venue || 'TBA',
+    description: raw.description || '',
+    endDate: raw.endDate || raw.date || new Date().toISOString(),
     tags: Array.isArray(raw.tags) ? raw.tags : [],
     registrations: Array.isArray(raw.registrations) ? raw.registrations : [],
     attendees: Array.isArray(raw.attendees) ? raw.attendees : [],
@@ -147,13 +150,13 @@ export function EventProvider({ children }: { children: ReactNode }) {
     fetchEvents();
     const interval = setInterval(fetchEvents, 5000);
     return () => clearInterval(interval);
-  }, []);
+  }, [user?.id]);
 
   const fetchEventById = async (id: string) => {
     try {
       const res = await fetch(`${API_URL}/events/${id}`);
       if (res.ok) {
-        return await res.json();
+        return normalizeEvent(await res.json());
       }
     } catch (e) {
       console.warn('Fetch event by id fallback', e);
@@ -172,7 +175,7 @@ export function EventProvider({ children }: { children: ReactNode }) {
       });
       if (res.ok) {
         const data = await res.json();
-        setEventsState(prev => prev.map(e => e.id === eventId ? (data.event || e) : e));
+        setEventsState(prev => prev.map(e => e.id === eventId ? (data.event ? normalizeEvent(data.event) : e) : e));
         if (user) {
           updateAuthUser({ eventsRegistered: [...user.eventsRegistered, eventId] });
         }

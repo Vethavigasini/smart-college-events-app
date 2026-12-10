@@ -29,7 +29,10 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --legacy-peer-deps
+
+      - name: Prebuild Android for Expo SDK 58
+        run: npx expo prebuild --platform android --clean
 
       - name: Set up Java 17
         uses: actions/setup-java@v4

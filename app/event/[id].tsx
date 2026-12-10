@@ -274,7 +274,7 @@ export default function EventDetailScreen() {
           <View style={styles.qiDivider} />
           <View style={styles.quickInfoItem}>
             <Ionicons name="location" size={20} color={catColor} />
-            <Text style={styles.quickInfoText} numberOfLines={1}>{event.venue.split(',')[0]}</Text>
+            <Text style={styles.quickInfoText} numberOfLines={1}>{(event.venue || 'TBA').split(',')[0]}</Text>
           </View>
         </View>
 
@@ -285,13 +285,15 @@ export default function EventDetailScreen() {
         </View>
 
         {/* Tags */}
-        <View style={styles.tagsRow}>
-          {event.tags.map(tag => (
-            <View key={tag} style={styles.tag}>
-              <Text style={styles.tagText}># {tag}</Text>
-            </View>
-          ))}
-        </View>
+        {Array.isArray(event.tags) && event.tags.length > 0 && (
+          <View style={styles.tagsRow}>
+            {event.tags.map(tag => (
+              <View key={tag} style={styles.tag}>
+                <Text style={styles.tagText}># {tag}</Text>
+              </View>
+            ))}
+          </View>
+        )}
 
         {/* Event Details */}
         <View style={styles.section}>
@@ -299,7 +301,7 @@ export default function EventDetailScreen() {
           <View style={styles.detailsCard}>
             <InfoRow icon="calendar-outline" label="Date & Time" value={`${new Date(event.date).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} at ${new Date(event.date).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}`} color={Colors.primary} />
             <InfoRow icon="location-outline" label="Venue" value={`${event.venue}\n${event.venueAddress || ''}`} color={Colors.accentGreen} />
-            <InfoRow icon="time-outline" label="Duration" value={`${new Date(event.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} — ${new Date(event.endDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`} color={Colors.accentOrange} />
+            <InfoRow icon="time-outline" label="Duration" value={`${new Date(event.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} — ${new Date(event.endDate || event.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`} color={Colors.accentOrange} />
             <InfoRow icon="people-outline" label="Capacity" value={`${event.registeredCount} registered out of ${event.capacity} seats`} color={Colors.accentPurple} />
           </View>
         </View>

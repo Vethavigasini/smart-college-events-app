@@ -1,4 +1,6 @@
 const express = require('express');
+const fs = require('fs');
+const path = require('path');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const bcrypt = require('bcryptjs');
@@ -32,17 +34,19 @@ app.use(
 );
 
 const allowedOrigins = [
-  'http://localhost:8081',
-  'http://localhost:19006',
-  'http://localhost:3000',
-  'http://localhost:5005',
   'https://vethavigasini.github.io'
 ];
+
+function isAllowedOrigin(origin) {
+  if (!origin) return true;
+  if (allowedOrigins.includes(origin)) return true;
+  return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+}
 
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (isAllowedOrigin(origin)) {
         return callback(null, true);
       }
 
@@ -217,41 +221,108 @@ function generateHexId() {
   );
 }
 
-async function createDemoUsers() {
-  const studentPassword = process.env.DEMO_STUDENT_PASSWORD;
-  const facultyPassword = process.env.DEMO_FACULTY_PASSWORD;
+const DB_DIR = path.join(__dirname, 'data');
+const DB_FILE = path.join(DB_DIR, 'db.json');
 
-  if (!studentPassword || !facultyPassword) {
-    console.error(
-      '❌ DEMO_STUDENT_PASSWORD and DEMO_FACULTY_PASSWORD must be set in .env'
+function saveDb() {
+  try {
+    if (!fs.existsSync(DB_DIR)) {
+      fs.mkdirSync(DB_DIR, { recursive: true });
+    }
+    fs.writeFileSync(
+      DB_FILE,
+      JSON.stringify({ users: inMemoryUsers, events: inMemoryEvents }, null, 2),
+      'utf8'
     );
-    process.exit(1);
+  } catch (err) {
+    console.error('Failed to persist database:', err.message);
   }
+}
 
-  inMemoryUsers = [
+function loadDb() {
+  try {
+    if (!fs.existsSync(DB_FILE)) return false;
+    const raw = fs.readFileSync(DB_FILE, 'utf8');
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed.users) && parsed.users.length > 0) {
+      inMemoryUsers = parsed.users;
+    }
+    if (Array.isArray(parsed.events) && parsed.events.length > 0) {
+      inMemoryEvents = parsed.events;
+    }
+    return true;
+  } catch (err) {
+    console.warn('Failed to load persisted db.json, using defaults:', err.message);
+    return false;
+  }
+}
+
+async function createDemoUsers() {
+  loadDb();
+
+  const demoAccounts = [
     {
       _id: '6a1ae2e71cf51b92f2364790',
       id: '6a1ae2e71cf51b92f2364790',
       name: 'Arjun Sharma',
       email: 'student@college.edu',
-      passwordHash: await bcrypt.hash(studentPassword, 12),
+      password: 'student123',
       role: 'STUDENT',
       department: 'Computer Science',
       rollNumber: 'CS202401',
       phone: '+91 98765 43210'
     },
     {
+      _id: '6a1ae2e71cf51b92f2364791',
+      id: '6a1ae2e71cf51b92f2364791',
+      name: 'Dr. Ramesh Kumar',
+      email: 'admin@college.edu',
+      password: 'admin123',
+      role: 'ADMIN',
+      department: 'Event Management Cell',
+      rollNumber: '',
+      phone: '+91 98765 11111'
+    },
+    {
       _id: '6a1ae2e71cf51b92f2364792',
       id: '6a1ae2e71cf51b92f2364792',
       name: 'Prof. Anjali Desai',
       email: 'faculty@college.edu',
-      passwordHash: await bcrypt.hash(facultyPassword, 12),
+      password: 'faculty123',
       role: 'FACULTY',
       department: 'Computer Science',
       rollNumber: '',
       phone: '+91 98765 00000'
     }
   ];
+
+  let changed = false;
+  for (const demo of demoAccounts) {
+    const existing = inMemoryUsers.find(
+      (u) => u.email.toLowerCase() === demo.email.toLowerCase()
+    );
+    if (!existing) {
+      inMemoryUsers.push({
+        _id: demo._id,
+        id: demo.id,
+        name: demo.name,
+        email: demo.email,
+        passwordHash: await bcrypt.hash(demo.password, 12),
+        role: demo.role,
+        department: demo.department,
+        rollNumber: demo.rollNumber,
+        phone: demo.phone
+      });
+      changed = true;
+    } else if (!(await bcrypt.compare(demo.password, existing.passwordHash))) {
+      existing.passwordHash = await bcrypt.hash(demo.password, 12);
+      changed = true;
+    }
+  }
+
+  if (changed) {
+    saveDb();
+  }
 }
 
 function publicUser(user) {
@@ -387,6 +458,7 @@ app.post('/api/auth/register', async (req, res) => {
     };
 
     inMemoryUsers.push(newUser);
+    saveDb();
 
     const token = createToken(newUser);
 
@@ -427,6 +499,7 @@ app.put('/api/auth/profile', authenticateToken, async (req, res) => {
       user.name = cleanString(req.body.name, 100);
     }
 
+    saveDb();
     return res.json(publicUser(user));
   } catch (error) {
     console.error(error);
@@ -435,6 +508,10 @@ app.put('/api/auth/profile', authenticateToken, async (req, res) => {
       error: 'Unable to update profile'
     });
   }
+});
+
+app.get('/api/users', authenticateToken, requireRole('ADMIN'), (req, res) => {
+  res.json(inMemoryUsers.map(publicUser));
 });
 
 // ======================================================
@@ -481,15 +558,25 @@ app.post(
         _id: hexId,
         id: hexId,
         registrations: [],
+        attendees: [],
+        registeredCount: 0,
         title,
         description: cleanString(req.body.description, 5000),
         shortDescription: cleanString(req.body.shortDescription, 500),
         category: cleanString(req.body.category, 100),
         status: cleanString(req.body.status, 30) || 'upcoming',
         date: cleanString(req.body.date, 100),
+        endDate: cleanString(req.body.endDate, 100) || cleanString(req.body.date, 100),
         venue: cleanString(req.body.venue, 300),
+        venueAddress: cleanString(req.body.venueAddress, 300),
         organizer: cleanString(req.body.organizer, 150),
         organizerEmail: cleanString(req.body.organizerEmail, 254),
+        organizerPhone: cleanString(req.body.organizerPhone, 30),
+        price: Number.isFinite(Number(req.body.price)) ? Number(req.body.price) : 0,
+        featured: Boolean(req.body.featured),
+        tags: Array.isArray(req.body.tags)
+          ? req.body.tags.map((t) => cleanString(t, 50)).filter(Boolean)
+          : [],
         capacity:
           Number.isFinite(Number(req.body.capacity)) &&
           Number(req.body.capacity) > 0
@@ -498,6 +585,7 @@ app.post(
       };
 
       inMemoryEvents.push(newEvent);
+      saveDb();
 
       return res.status(201).json(newEvent);
     } catch (error) {
@@ -560,6 +648,7 @@ app.put(
       event.capacity = capacity;
     }
 
+    saveDb();
     return res.json(event);
   }
 );
@@ -582,6 +671,7 @@ app.delete(
     }
 
     inMemoryEvents.splice(index, 1);
+    saveDb();
 
     return res.json({
       message: 'Event deleted successfully'
@@ -624,10 +714,23 @@ app.post(
       });
     }
 
+    const regUser = inMemoryUsers.find((u) => u.id === req.user.sub);
+    const registrationId = generateHexId();
+
     event.registrations.push({
+      id: registrationId,
+      eventId: event.id,
       userId: req.user.sub,
-      registeredAt: new Date().toISOString()
+      userName: cleanString(req.body.userName, 100) || regUser?.name || 'Student',
+      userEmail: cleanString(req.body.userEmail, 254) || regUser?.email || req.user.email,
+      userPhone: cleanString(req.body.userPhone, 30) || regUser?.phone || '',
+      department: cleanString(req.body.department, 100) || regUser?.department || 'Computer Science',
+      registeredAt: new Date().toISOString(),
+      status: 'confirmed',
+      attended: false
     });
+    event.registeredCount = event.registrations.length;
+    saveDb();
 
     return res.json({
       message: 'Registration successful',
@@ -668,6 +771,8 @@ app.delete(
       (registration) =>
         registration.userId !== requestedUserId
     );
+    event.registeredCount = event.registrations.length;
+    saveDb();
 
     return res.json({
       message: 'Registration cancelled successfully'
@@ -690,6 +795,21 @@ app.post(
       return res.status(404).json({
         error: 'Event not found'
       });
+    }
+
+    const targetUserId = cleanString(req.body.userId, 100);
+    if (targetUserId) {
+      if (!Array.isArray(event.attendees)) {
+        event.attendees = [];
+      }
+      if (!event.attendees.includes(targetUserId)) {
+        event.attendees.push(targetUserId);
+      }
+      const reg = event.registrations.find((r) => r.userId === targetUserId);
+      if (reg) {
+        reg.attended = true;
+      }
+      saveDb();
     }
 
     return res.json({
