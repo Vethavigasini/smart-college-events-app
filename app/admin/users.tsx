@@ -9,6 +9,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Colors, Gradients } from '../../constants/Colors';
 import { BorderRadius, Shadow, Spacing } from '../../constants/Theme';
 import { API_URL } from '../../constants/Api';
+import { useAuth } from '../../context/AuthContext';
 
 interface UserItem {
   id: string;
@@ -35,6 +36,7 @@ const ROLE_BG: Record<string, string> = {
 
 export default function UsersScreen() {
   const router = useRouter();
+  const { token } = useAuth();
   const [users, setUsers] = useState<UserItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -43,7 +45,9 @@ export default function UsersScreen() {
   useEffect(() => {
     const load = async () => {
       try {
-        const res = await fetch(`${API_URL}/users`);
+        const res = await fetch(`${API_URL}/users`, {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
         if (res.ok) {
           const data = await res.json();
           setUsers(data);
