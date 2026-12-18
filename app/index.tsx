@@ -124,8 +124,8 @@ export default function LandingPage() {
           <View style={styles.featuresGrid}>
             {features.map((feat, idx) => (
               <View key={idx} style={styles.featureCard}>
-                <View style={styles.featureIconWrap}>
-                  <LinearGradient colors={Gradients.hero} style={[StyleSheet.absoluteFillObject, { borderRadius: 16 }]} />
+                <View style={[styles.featureIconWrap, { position: 'relative' }]}>
+                  <LinearGradient colors={Gradients.hero} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 16 }} />
                   <Ionicons name={feat.icon as any} size={28} color={Colors.primary} />
                 </View>
                 <Text style={styles.featureTitle}>{feat.title}</Text>

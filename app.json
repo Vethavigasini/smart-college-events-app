@@ -25,8 +25,7 @@
       "expo-status-bar"
     ],
     "experiments": {
-      "typedRoutes": true,
-      "baseUrl": "/smart-college-events-app"
+      "typedRoutes": true
     },
     "ios": {
       "supportsTablet": true,
@@ -38,7 +37,7 @@
     },
     "web": {
       "bundler": "metro",
-      "output": "static"
+      "output": "single"
     }
   }
 }
