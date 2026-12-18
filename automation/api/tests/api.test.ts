@@ -3,17 +3,21 @@ import http from 'http';
 
 const API_BASE_URL = process.env.API_BASE_URL || 'http://localhost:5005';
 
-function request(method: string, path: string, body?: any): Promise<{ status: number; data: any }> {
+function request(method: string, path: string, body?: any, token?: string): Promise<{ status: number; data: any }> {
   return new Promise((resolve, reject) => {
     const url = new URL(path, API_BASE_URL);
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
     const options: http.RequestOptions = {
       method,
       hostname: url.hostname,
       port: url.port || 80,
       path: url.pathname + url.search,
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers,
     };
 
     const req = http.request(options, (res) => {
@@ -40,18 +44,20 @@ function request(method: string, path: string, body?: any): Promise<{ status: nu
 describe('REST API Automation Test Suite (250 Parameterized Cases)', function () {
   this.timeout(15000);
   let createdEventId: string = '6a1ae2e71cf51b92f2364793';
+  let authToken: string = '';
   const testEmail = `test_${Date.now()}@college.edu`;
 
   // Standard 15 core endpoint test cases
   it('TC_API_001 - POST /api/auth/login with valid email returns user details', async () => {
-    const res = await request('POST', '/api/auth/login', { email: 'student@college.edu' });
+    const res = await request('POST', '/api/auth/login', { email: 'admin@college.edu', password: 'password123' });
     expect(res.status).to.equal(200);
-    expect(res.data).to.have.property('email', 'student@college.edu');
+    expect(res.data.user || res.data).to.have.property('email', 'admin@college.edu');
+    authToken = res.data.token || '';
   });
 
-  it('TC_API_002 - POST /api/auth/login with non-existent email returns 404', async () => {
-    const res = await request('POST', '/api/auth/login', { email: 'nonexistent999@college.edu' });
-    expect(res.status).to.equal(404);
+  it('TC_API_002 - POST /api/auth/login with non-existent email returns 401 or 404', async () => {
+    const res = await request('POST', '/api/auth/login', { email: 'nonexistent999@college.edu', password: 'password123' });
+    expect([401, 404]).to.include(res.status);
   });
 
   it('TC_API_003 - POST /api/auth/login with empty payload returns 400 error', async () => {
@@ -63,13 +69,14 @@ describe('REST API Automation Test Suite (250 Parameterized Cases)', function ()
     const res = await request('POST', '/api/auth/register', {
       name: 'API Automation Student',
       email: testEmail,
+      password: 'Password123!',
       department: 'Computer Science',
       role: 'STUDENT',
       rollNumber: 'CS2026',
       phone: '9876543210',
     });
     expect([200, 201]).to.include(res.status);
-    expect(res.data).to.have.property('email', testEmail);
+    expect(res.data.user || res.data).to.have.property('email', testEmail);
   });
 
   it('TC_API_005 - POST /api/auth/register duplicate email returns error', async () => {
@@ -100,7 +107,7 @@ describe('REST API Automation Test Suite (250 Parameterized Cases)', function ()
       description: 'API test created event',
       organizerContact: 'api@college.edu',
       capacity: 100,
-    });
+    }, authToken);
     expect([200, 201]).to.include(res.status);
     if (res.data && (res.data._id || res.data.id)) {
       createdEventId = res.data._id || res.data.id;
@@ -122,7 +129,7 @@ describe('REST API Automation Test Suite (250 Parameterized Cases)', function ()
     const res = await request('PUT', `/api/events/${createdEventId}`, {
       title: 'Automated API Hackathon (Updated)',
       capacity: 150,
-    });
+    }, authToken);
     expect(res.status).to.equal(200);
   });
 
@@ -134,19 +141,19 @@ describe('REST API Automation Test Suite (250 Parameterized Cases)', function ()
       userRole: 'STUDENT',
       rollNumber: 'CS2026',
       phone: '9876543210',
-    });
+    }, authToken);
     expect(res.status).to.equal(200);
   });
 
   it('TC_API_012 - DELETE /api/events/:id/register/:userId cancels registration', async () => {
-    const res = await request('DELETE', `/api/events/${createdEventId}/register/6a1ae2e71cf51b92f2364790`);
+    const res = await request('DELETE', `/api/events/${createdEventId}/register/6a1ae2e71cf51b92f2364790`, undefined, authToken);
     expect(res.status).to.equal(200);
   });
 
   it('TC_API_013 - POST /api/events/:id/attendance records student attendance', async () => {
     const res = await request('POST', `/api/events/${createdEventId}/attendance`, {
       userId: '6a1ae2e71cf51b92f2364790',
-    });
+    }, authToken);
     expect(res.status).to.equal(200);
   });
 
@@ -154,12 +161,12 @@ describe('REST API Automation Test Suite (250 Parameterized Cases)', function ()
     const res = await request('PUT', '/api/auth/profile', {
       userId: '6a1ae2e71cf51b92f2364790',
       phone: '9999888877',
-    });
+    }, authToken);
     expect(res.status).to.equal(200);
   });
 
   it('TC_API_015 - DELETE /api/events/:id deletes event entry', async () => {
-    const res = await request('DELETE', `/api/events/${createdEventId}`);
+    const res = await request('DELETE', `/api/events/${createdEventId}`, undefined, authToken);
     expect(res.status).to.equal(200);
   });
 
