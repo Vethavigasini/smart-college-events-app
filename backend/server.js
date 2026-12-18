@@ -62,7 +62,7 @@ app.use(express.json({ limit: '1mb' }));
 // Global API limiter
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 200,
+  limit: process.env.DISABLE_RATE_LIMIT === 'true' ? 1000000 : 200,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   message: {
@@ -73,7 +73,7 @@ const apiLimiter = rateLimit({
 // Stricter authentication limiter
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 20,
+  limit: process.env.DISABLE_RATE_LIMIT === 'true' ? 1000000 : 20,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   message: {

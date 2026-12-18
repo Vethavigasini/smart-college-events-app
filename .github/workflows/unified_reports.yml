@@ -48,6 +48,7 @@ jobs:
       - name: Start Express backend server
         env:
           JWT_SECRET: ${{ secrets.JWT_SECRET || 'ci-test-jwt-secret' }}
+          DISABLE_RATE_LIMIT: 'true'
         run: |
           cd backend
           node server.js &
@@ -129,6 +130,7 @@ jobs:
       - name: Start Express backend server
         env:
           JWT_SECRET: ${{ secrets.JWT_SECRET || 'ci-test-jwt-secret' }}
+          DISABLE_RATE_LIMIT: 'true'
         run: |
           cd backend
           node server.js &
