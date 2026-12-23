@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulated Demo Results - Smart College Events</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 32px; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 9999px; font-size: 12px; font-weight: 700; background: #16a34a; color: #fff; }
+    .demo-tag { display: inline-block; padding: 4px 12px; border-radius: 8px; background: #1e293b; border: 1px solid #38bdf8; color: #38bdf8; font-size: 13px; margin-bottom: 16px; }
+    .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 24px 0; }
+    .card { background: #1e293b; padding: 20px; border-radius: 12px; border: 1px solid #334155; }
+    .card h3 { margin: 0 0 8px; font-size: 13px; color: #94a3b8; }
+    .card p { margin: 0; font-size: 28px; font-weight: 800; color: #4ade80; }
+    table { width: 100%; border-collapse: collapse; background: #1e293b; border-radius: 12px; overflow: hidden; }
+    th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid #334155; font-size: 14px; }
+    th { background: #0f172a; color: #94a3b8; font-weight: 600; }
+    a.btn { display: inline-block; margin-top: 16px; padding: 10px 18px; background: #2563eb; color: #fff; text-decoration: none; border-radius: 8px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="demo-tag">Simulated Demo Results (Sample 100% Pass Rate)</div>
+    <h1>Smart College Events — Demonstration QA Report</h1>
+    <div class="cards">
+      <div class="card"><h3>Total Test Cases</h3><p>9</p></div>
+      <div class="card"><h3>Passed</h3><p>9</p></div>
+      <div class="card"><h3>Failed</h3><p>0</p></div>
+      <div class="card"><h3>Sample Pass Rate</h3><p>100%</p></div>
+    </div>
+    <table>
+      <thead><tr><th>ID</th><th>Type</th><th>Module</th><th>Role</th><th>Scenario</th><th>Status</th><th>Time</th></tr></thead>
+      <tbody>
+        <tr><td>TC_DEMO_001</td><td>Authentication Testing</td><td>Auth</td><td>Admin</td><td>Admin login with valid credentials</td><td><span class="badge">PASSED</span></td><td>120 ms</td></tr><tr><td>TC_DEMO_002</td><td>Authentication Testing</td><td>Auth</td><td>Student</td><td>Student login with valid credentials</td><td><span class="badge">PASSED</span></td><td>110 ms</td></tr><tr><td>TC_DEMO_003</td><td>Authentication Testing</td><td>Auth</td><td>Faculty</td><td>Faculty login with valid credentials</td><td><span class="badge">PASSED</span></td><td>115 ms</td></tr><tr><td>TC_DEMO_004</td><td>Functional Testing</td><td>Events</td><td>Admin</td><td>Create new college event</td><td><span class="badge">PASSED</span></td><td>145 ms</td></tr><tr><td>TC_DEMO_005</td><td>Functional Testing</td><td>Registration</td><td>Student</td><td>Student registers for event</td><td><span class="badge">PASSED</span></td><td>130 ms</td></tr><tr><td>TC_DEMO_006</td><td>Functional Testing</td><td>Attendance</td><td>Admin</td><td>QR code attendance verification</td><td><span class="badge">PASSED</span></td><td>95 ms</td></tr><tr><td>TC_DEMO_007</td><td>Selenium E2E Testing</td><td>Landing Page</td><td>Public</td><td>Landing page renders SmartEvents</td><td><span class="badge">PASSED</span></td><td>820 ms</td></tr><tr><td>TC_DEMO_008</td><td>UI & Navigation Testing</td><td>Auth</td><td>Student</td><td>Login form and demo buttons visible</td><td><span class="badge">PASSED</span></td><td>740 ms</td></tr><tr><td>TC_DEMO_009</td><td>API Load & Performance Testing</td><td>Events API</td><td>Public</td><td>50 concurrent GET /api/events requests</td><td><span class="badge">PASSED</span></td><td>310 ms</td></tr>
+      </tbody>
+    </table>
+    <a class="btn" href="./Simulated_Demo_Results.xlsx" download>Download Simulated_Demo_Results.xlsx</a>
+  </div>
+</body>
+</html>
