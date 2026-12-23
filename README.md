@@ -99,3 +99,13 @@ npx expo start
 - `react-native-reanimated` ~3.10.1
 - `@expo/vector-icons` ^14.0.2
 - `expo-barcode-scanner` ~13.0.1
+
+## Live Deployment & Test Reports
+
+- **Live Web Application:** https://Vethavigasini.github.io/smart-college-events-app/
+- **Master QA Dashboard:** https://Vethavigasini.github.io/smart-college-events-app/reports/latest/dashboard.html
+- **Actual Test Execution Report:** https://Vethavigasini.github.io/smart-college-events-app/reports/latest/execution-report.html
+- **500-Case Demonstration Report:** https://Vethavigasini.github.io/smart-college-events-app/reports/latest/demo-report.html
+- **Excel Report Download (500 Cases):** https://Vethavigasini.github.io/smart-college-events-app/reports/latest/Simulated_Demo_Results.xlsx
+- **API Performance Report:** https://Vethavigasini.github.io/smart-college-events-app/reports/latest/performance-report.html
+- **Security Report:** https://Vethavigasini.github.io/smart-college-events-app/reports/latest/security-report.html
